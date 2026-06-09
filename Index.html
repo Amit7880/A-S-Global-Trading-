@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>A&S Global Trading Company</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Poppins:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --primary:#0a1f44;
+  --accent:#f5a623;
+  --accent2:#e63946;
+  --light:#f4f6fb;
+  --white:#fff;
+  --text:#1a1a2e;
+  --muted:#6b7280;
+  --border:#e5e7eb;
+  --grad:linear-gradient(135deg,#0a1f44 0%,#1a3a6e 60%,#0f2d5e 100%);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Hind Siliguri',sans-serif;background:var(--light);color:var(--text);line-height:1.7;}
+
+/* ═══ ADMIN LOGIN OVERLAY ═══ */
+#adminOverlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(6,18,42,.95);
+  z-index:99999;align-items:center;justify-content:center;
+  backdrop-filter:blur(10px);
+}
+#adminOverlay.open{display:flex;}
+.login-box{
+  background:#fff;border-radius:24px;padding:48px 40px 40px;
+  width:95%;max-width:420px;
+  box-shadow:0 32px 80px rgba(0,0,0,.5);
+  position:relative;text-align:center;
+  animation:popIn .35s ease;
+}
+@keyframes popIn{from{transform:scale(.88);opacity:0;}to{transform:scale(1);opacity:1;}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.login-lock{
+  width:70px;height:70px;background:var(--grad);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:2rem;margin:0 auto 20px;
+  box-shadow:0 8px 28px rgba(10,31,68,.35);
+}
+.login-box h2{font-family:'Poppins',sans-serif;font-size:1.5rem;font-weight:800;color:var(--primary);margin-bottom:4px;}
+.login-sub{font-size:.83rem;color:var(--muted);margin-bottom:28px;}
+.lgroup{text-align:left;margin-bottom:16px;position:relative;}
+.lgroup label{font-size:.8rem;font-weight:700;color:var(--primary);display:block;margin-bottom:5px;}
+.lgroup input{
+  width:100%;padding:12px 44px 12px 14px;
+  border:2px solid var(--border);border-radius:11px;
+  font-family:'Hind Siliguri',sans-serif;font-size:.95rem;
+  outline:none;transition:border-color .2s;color:var(--text);
+  background:#f9fafb;
+}
+.lgroup input:focus{border-color:var(--primary);background:#fff;}
+.lgroup .eye{position:absolute;right:13px;bottom:12px;cursor:pointer;font-size:1.1rem;user-select:none;}
+.login-err{color:#e63946;font-size:.82rem;font-weight:700;min-height:20px;margin:4px 0 10px;display:none;}
+.login-err.show{display:block;}
+.attempt-txt{font-size:.75rem;color:var(--muted);margin-bottom:10px;min-height:18px;}
+.login-btn{
+  width:100%;background:var(--grad);color:#fff;border:none;
+  padding:14px;border-radius:12px;font-family:'Poppins',sans-serif;
+  font-size:1rem;font-weight:700;cursor:pointer;
+  transition:opacity .2s,transform .2s;letter-spacing:.3px;
+}
+.login-btn:hover{opacity:.9;transform:translateY(-1px);}
+.login-box .x-btn{
+  position:absolute;top:14px;right:18px;
+  font-size:1.4rem;cursor:pointer;color:var(--muted);
+  background:none;border:none;line-height:1;
+}
+.login-box .x-btn:hover{color:var(--accent2);}
+
+/* ═══ ADMIN BAR ═══ */
+#adminBar{
+  display:none;position:fixed;top:0;left:0;right:0;z-index:9999;
+  background:#06122a;border-bottom:2px solid var(--accent);
+  padding:7px 18px;
+  font-family:'Poppins',sans-serif;font-size:12px;color:#fff;
+  align-items:center;justify-content:space-between;gap:10px;
+  flex-wrap:wrap;
+}
+#adminBar.show{display:flex;}
+.abar-left{display:flex;align-items:center;gap:10px;}
+.abar-badge{background:var(--accent);color:#000;font-weight:800;padding:2px 11px;border-radius:20px;font-size:11px;letter-spacing:.5px;}
+.abar-user{color:rgba(255,255,255,.7);font-size:11px;}
+.abar-user b{color:var(--accent);}
+.abar-right{display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+.abar-btn{
+  background:var(--accent);color:#000;border:none;
+  padding:5px 16px;border-radius:20px;font-weight:700;cursor:pointer;
+  font-size:11px;transition:background .2s;white-space:nowrap;
+}
+.abar-btn:hover{background:#ffc045;}
+.abar-btn.on{background:#e63946;color:#fff;}
+.abar-logout{
+  background:rgba(230,57,70,.15);color:#ff6b6b;
+  border:1px solid rgba(230,57,70,.4);
+  padding:4px 13px;border-radius:20px;font-weight:700;cursor:pointer;
+  font-size:11px;transition:background .2s;
+}
+.abar-logout:hover{background:rgba(230,57,70,.3);}
+body.logged{padding-top:44px;}
+
+/* ═══ ADMIN GEAR FLOAT ═══ */
+#adminGear{
+  position:fixed;bottom:96px;right:28px;
+  width:50px;height:50px;border-radius:50%;
+  background:var(--primary);border:2px solid var(--accent);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.3rem;cursor:pointer;z-index:480;
+  box-shadow:0 4px 18px rgba(10,31,68,.4);
+  transition:transform .2s;
+}
+#adminGear:hover{transform:scale(1.12) rotate(20deg);}
+
+/* ═══ EDIT MODE HIGHLIGHTS ═══ */
+body.edit [contenteditable="true"]{
+  outline:2px dashed var(--accent);
+  background:rgba(245,166,35,.07);
+  border-radius:4px;cursor:text;
+  min-width:30px;display:inline-block;
+}
+
+/* ═══ NAVBAR ═══ */
+nav{
+  background:var(--grad);padding:0 5%;
+  display:flex;align-items:center;justify-content:space-between;
+  height:68px;position:sticky;top:0;z-index:100;
+  box-shadow:0 2px 20px rgba(0,0,0,.25);
+  transition:top .3s;
+}
+body.logged nav{top:44px;}
+.nav-logo{display:flex;flex-direction:column;line-height:1.1;}
+.nav-brand{font-family:'Poppins',sans-serif;font-weight:900;font-size:1.25rem;color:var(--accent);letter-spacing:.5px;}
+.nav-sub{font-size:.7rem;color:rgba(255,255,255,.55);letter-spacing:2.5px;text-transform:uppercase;}
+.nav-links{display:flex;gap:26px;list-style:none;}
+.nav-links a{color:rgba(255,255,255,.85);text-decoration:none;font-size:.9rem;font-weight:600;transition:color .2s;}
+.nav-links a:hover{color:var(--accent);}
+.nav-cta{background:var(--accent);color:#000 !important;padding:7px 20px;border-radius:25px;font-weight:800 !important;}
+
+/* ═══ HERO ═══ */
+.hero{
+  background:var(--grad);padding:90px 5% 80px;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:40px;flex-wrap:wrap;overflow:hidden;position:relative;
+}
+.hero::before{content:'';position:absolute;width:550px;height:550px;border-radius:50%;background:rgba(245,166,35,.07);top:-180px;right:-120px;}
+.hero::after{content:'';position:absolute;width:280px;height:280px;border-radius:50%;background:rgba(255,255,255,.04);bottom:-100px;left:-80px;}
+.hero-text{flex:1 1 400px;position:relative;z-index:1;}
+.hero-badge{
+  display:inline-block;background:rgba(245,166,35,.18);
+  border:1px solid var(--accent);color:var(--accent);
+  font-size:.78rem;font-weight:700;padding:4px 14px;
+  border-radius:20px;letter-spacing:1px;text-transform:uppercase;margin-bottom:18px;
+}
+.hero h1{font-family:'Poppins',sans-serif;font-size:clamp(1.9rem,4vw,3.2rem);font-weight:900;color:#fff;line-height:1.15;margin-bottom:18px;}
+.hero h1 span{color:var(--accent);}
+.hero-p{color:rgba(255,255,255,.75);font-size:1.03rem;max-width:480px;margin-bottom:32px;}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap;}
+.btn-primary{
+  background:var(--accent);color:#000;font-weight:800;
+  padding:13px 32px;border-radius:30px;border:none;cursor:pointer;
+  font-size:.98rem;text-decoration:none;display:inline-block;
+  transition:transform .2s,box-shadow .2s;
+  box-shadow:0 4px 18px rgba(245,166,35,.4);font-family:'Hind Siliguri',sans-serif;
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(245,166,35,.5);}
+.btn-outline{
+  background:transparent;color:#fff;font-weight:700;
+  padding:13px 32px;border-radius:30px;border:2px solid rgba(255,255,255,.4);
+  cursor:pointer;font-size:.98rem;text-decoration:none;display:inline-block;
+  transition:border-color .2s,background .2s;font-family:'Hind Siliguri',sans-serif;
+}
+.btn-outline:hover{border-color:var(--accent);background:rgba(245,166,35,.12);}
+.hero-stats{flex:0 0 auto;display:flex;flex-direction:column;gap:16px;z-index:1;}
+.stat-card{
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);
+  backdrop-filter:blur(6px);border-radius:14px;padding:18px 28px;text-align:center;min-width:155px;
+}
+.stat-num{font-family:'Poppins',sans-serif;font-size:2rem;font-weight:900;color:var(--accent);}
+.stat-lbl{font-size:.78rem;color:rgba(255,255,255,.6);letter-spacing:.5px;}
+
+/* ═══ MARQUEE ═══ */
+.marquee{background:var(--accent);padding:11px 0;overflow:hidden;white-space:nowrap;}
+.marquee-inner{
+  display:inline-block;
+  animation:marq 24s linear infinite;
+  font-family:'Poppins',sans-serif;font-weight:700;font-size:.88rem;color:#000;letter-spacing:.3px;
+}
+@keyframes marq{0%{transform:translateX(100vw);}100%{transform:translateX(-100%);}}
+
+/* ═══ SECTION BASE ═══ */
+section{padding:70px 5%;}
+.sec-head{text-align:center;margin-bottom:48px;}
+.eyebrow{font-size:.77rem;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--accent2);margin-bottom:8px;}
+.sec-head h2{font-family:'Poppins',sans-serif;font-size:clamp(1.55rem,3vw,2.2rem);font-weight:800;color:var(--primary);}
+.sec-head p{color:var(--muted);margin-top:10px;font-size:.95rem;}
+
+/* ═══ CATEGORIES ═══ */
+#categories{background:var(--white);}
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px;}
+.cat-card{
+  border-radius:16px;overflow:hidden;cursor:pointer;
+  height:175px;background:var(--grad);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  transition:transform .25s,box-shadow .25s;
+  box-shadow:0 4px 16px rgba(10,31,68,.13);
+}
+.cat-card:hover{transform:translateY(-5px);box-shadow:0 14px 32px rgba(10,31,68,.22);}
+.cat-icon{font-size:2.3rem;}
+.cat-card h3{color:#fff;font-family:'Poppins',sans-serif;font-size:.93rem;font-weight:700;}
+
+/* ═══ PRODUCTS ═══ */
+#products{background:var(--light);}
+.filter-bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:36px;}
+.filter-btn{
+  padding:7px 20px;border-radius:20px;border:2px solid var(--border);
+  background:var(--white);cursor:pointer;
+  font-family:'Hind Siliguri',sans-serif;font-size:.87rem;font-weight:700;
+  color:var(--muted);transition:all .2s;
+}
+.filter-btn.active,.filter-btn:hover{background:var(--primary);border-color:var(--primary);color:#fff;}
+.prod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(242px,1fr));gap:24px;}
+.prod-card{
+  background:var(--white);border-radius:18px;overflow:hidden;
+  box-shadow:0 2px 16px rgba(10,31,68,.07);
+  transition:transform .25s,box-shadow .25s;position:relative;
+}
+.prod-card:hover{transform:translateY(-5px);box-shadow:0 16px 38px rgba(10,31,68,.15);}
+.prod-img-wrap{
+  width:100%;height:215px;background:#edf0f8;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+}
+.prod-img-wrap img{width:100%;height:100%;object-fit:cover;transition:transform .35s;display:none;}
+.prod-card:hover .prod-img-wrap img{transform:scale(1.05);}
+.img-ph{
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  color:var(--muted);font-size:.82rem;text-align:center;padding:20px;
+}
+.img-ph .ph-icon{font-size:3rem;}
+
+/* Upload button — only in edit mode */
+.upload-btn{
+  position:absolute;bottom:10px;right:10px;
+  background:var(--accent);color:#000;border:none;border-radius:8px;
+  padding:5px 13px;font-size:.74rem;font-weight:700;cursor:pointer;
+  display:none;transition:background .2s;z-index:5;
+}
+.upload-btn:hover{background:#ffc045;}
+body.edit .upload-btn{display:block;}
+
+.prod-badge{
+  position:absolute;top:12px;left:12px;
+  color:#fff;font-size:.68rem;font-weight:700;
+  padding:3px 10px;border-radius:12px;letter-spacing:.5px;text-transform:uppercase;
+}
+.prod-body{padding:16px;}
+.prod-body h3{font-family:'Poppins',sans-serif;font-size:.96rem;font-weight:700;color:var(--primary);margin-bottom:5px;}
+.prod-desc{font-size:.81rem;color:var(--muted);margin-bottom:12px;line-height:1.5;}
+.price-row{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.price{font-family:'Poppins',sans-serif;font-size:1.08rem;font-weight:800;color:var(--primary);}
+.price .old{font-size:.78rem;font-weight:400;color:var(--muted);text-decoration:line-through;margin-right:3px;}
+.order-btn{
+  background:var(--primary);color:#fff;border:none;border-radius:10px;
+  padding:7px 14px;font-size:.8rem;font-weight:700;cursor:pointer;
+  transition:background .2s;white-space:nowrap;
+}
+.order-btn:hover{background:var(--accent2);}
+
+/* Add product card — edit mode only */
+.add-card{
+  background:var(--white);border-radius:18px;
+  border:2.5px dashed var(--accent);
+  display:none;align-items:center;justify-content:center;
+  flex-direction:column;gap:12px;min-height:318px;
+  cursor:pointer;color:var(--accent);font-weight:700;
+  font-size:1rem;transition:background .2s;
+}
+.add-card:hover{background:rgba(245,166,35,.06);}
+body.edit .add-card{display:flex;}
+.add-plus{font-size:2.8rem;line-height:1;}
+
+/* ═══ WHY US ═══ */
+#why{background:var(--primary);}
+#why .sec-head h2{color:#fff;}
+#why .eyebrow{color:var(--accent);}
+#why .sec-head p{color:rgba(255,255,255,.6);}
+.why-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px;}
+.why-card{
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  border-radius:16px;padding:30px 22px;text-align:center;
+  transition:transform .2s,background .2s;
+}
+.why-card:hover{transform:translateY(-4px);background:rgba(255,255,255,.1);}
+.why-icon{font-size:2.3rem;margin-bottom:12px;}
+.why-card h3{font-family:'Poppins',sans-serif;font-size:.98rem;font-weight:700;color:var(--accent);margin-bottom:7px;}
+.why-card p{color:rgba(255,255,255,.62);font-size:.86rem;}
+
+/* ═══ TESTIMONIALS ═══ */
+#testimonials{background:var(--white);}
+.testi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:22px;}
+.testi-card{background:var(--light);border-radius:16px;padding:26px;border-left:4px solid var(--accent);}
+.testi-stars{color:var(--accent);font-size:1.05rem;margin-bottom:10px;}
+.testi-q{font-size:.9rem;color:var(--text);line-height:1.7;margin-bottom:14px;font-style:italic;}
+.testi-author{display:flex;align-items:center;gap:10px;}
+.t-avatar{width:42px;height:42px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:1.3rem;}
+.t-name{font-weight:700;font-size:.88rem;color:var(--primary);}
+.t-loc{font-size:.76rem;color:var(--muted);}
+
+/* ═══ CONTACT ═══ */
+#contact{background:var(--grad);text-align:center;padding:80px 5%;}
+#contact h2{font-family:'Poppins',sans-serif;font-size:clamp(1.55rem,3vw,2.3rem);font-weight:800;color:#fff;margin-bottom:12px;}
+#contact .contact-p{color:rgba(255,255,255,.7);margin-bottom:28px;font-size:.98rem;}
+.contact-form{max-width:540px;margin:0 auto;display:flex;flex-direction:column;gap:13px;}
+.contact-form input,.contact-form textarea{
+  padding:13px 18px;border-radius:10px;border:2px solid rgba(255,255,255,.2);
+  background:rgba(255,255,255,.1);color:#fff;
+  font-family:'Hind Siliguri',sans-serif;font-size:.95rem;outline:none;transition:border-color .2s;
+}
+.contact-form input::placeholder,.contact-form textarea::placeholder{color:rgba(255,255,255,.42);}
+.contact-form input:focus,.contact-form textarea:focus{border-color:var(--accent);}
+.contact-form textarea{height:120px;resize:vertical;}
+.contact-info{display:flex;justify-content:center;gap:28px;flex-wrap:wrap;margin-top:38px;padding-top:28px;border-top:1px solid rgba(255,255,255,.15);}
+.ci-item{display:flex;align-items:center;gap:9px;color:rgba(255,255,255,.8);font-size:.88rem;}
+.ci-ico{font-size:1.2rem;}
+
+/* ═══ FOOTER ═══ */
+footer{background:#060e1f;color:rgba(255,255,255,.45);text-align:center;padding:24px 5%;font-size:.81rem;}
+footer span{color:var(--accent);font-weight:700;}
+
+/* ═══ WHATSAPP FLOAT ═══ */
+.wa-float{
+  position:fixed;bottom:28px;right:28px;
+  background:#25D366;color:#fff;border-radius:50%;
+  width:56px;height:56px;display:flex;align-items:center;justify-content:center;
+  font-size:1.7rem;box-shadow:0 6px 24px rgba(37,211,102,.45);
+  text-decoration:none;z-index:500;transition:transform .2s;
+}
+.wa-float:hover{transform:scale(1.1);}
+
+/* ═══ MODALS ═══ */
+.modal-ov{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.6);z-index:6000;
+  align-items:center;justify-content:center;
+  backdrop-filter:blur(3px);
+}
+.modal-ov.open{display:flex;}
+.modal{
+  background:#fff;border-radius:20px;padding:36px;
+  width:94%;max-width:450px;position:relative;
+  animation:popIn .3s ease;
+}
+.modal h3{font-family:'Poppins',sans-serif;font-size:1.2rem;font-weight:800;color:var(--primary);margin-bottom:20px;}
+.modal label{font-size:.82rem;font-weight:700;color:var(--primary);display:block;margin-bottom:4px;}
+.modal input,.modal select,.modal textarea{
+  width:100%;padding:10px 14px;border:2px solid var(--border);border-radius:9px;
+  font-family:'Hind Siliguri',sans-serif;font-size:.92rem;outline:none;
+  margin-bottom:13px;transition:border-color .2s;color:var(--text);
+}
+.modal input:focus,.modal select:focus,.modal textarea:focus{border-color:var(--primary);}
+.modal-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:4px;}
+.modal-btns button{padding:9px 22px;border-radius:10px;border:none;font-weight:700;font-size:.88rem;cursor:pointer;}
+.btn-cancel{background:var(--border);color:var(--muted);}
+.btn-save{background:var(--primary);color:#fff;}
+.modal .close-x{position:absolute;top:14px;right:18px;font-size:1.4rem;cursor:pointer;color:var(--muted);background:none;border:none;}
+.modal .close-x:hover{color:var(--accent2);}
+
+/* ═══ TOAST ═══ */
+#toast{
+  position:fixed;bottom:90px;left:50%;transform:translateX(-50%);
+  background:#1a1a2e;color:#fff;padding:10px 24px;border-radius:25px;
+  font-size:.88rem;font-weight:600;z-index:99999;
+  box-shadow:0 6px 24px rgba(0,0,0,.3);
+  transition:opacity .4s;opacity:0;pointer-events:none;
+  white-space:nowrap;
+}
+
+/* ═══ RESPONSIVE ═══ */
+@media(max-width:768px){
+  nav{padding:0 4%;}
+  .nav-links{display:none;}
+  .hero{padding:56px 4% 48px;}
+  .hero-stats{flex-direction:row;flex-wrap:wrap;justify-content:center;}
+  section{padding:50px 4%;}
+  #adminBar{flex-direction:column;align-items:flex-start;gap:6px;padding:8px 14px;}
+}
+</style>
+</head>
+<body>
+
+<div id="adminOverlay">
+  <div class="login-box" id="loginBox">
+    <button class="x-btn" onclick="closeLogin()">✕</button>
+    <div class="login-lock">🔐</div>
+    <h2>Admin Login</h2>
+    <p class="login-sub">A&S Global Trading Company</p>
+
+    <div class="lgroup">
+      <label>Admin Email / ID</label>
+      <input type="email" id="lId" placeholder="আপনার Admin Email লিখুন"
+             autocomplete="off" onkeydown="if(event.key==='Enter')document.getElementById('lPw').focus()"/>
+    </div>
+    <div class="lgroup">
+      <label>Password</label>
+      <input type="password" id="lPw" placeholder="পাসওয়ার্ড লিখুন"
+             autocomplete="off" onkeydown="if(event.key==='Enter')doLogin()"/>
+      <span class="eye" onclick="toggleEye()">👁️</span>
+    </div>
+
+    <div class="login-err" id="lErr">❌ ভুল Email অথবা Password!</div>
+    <div class="attempt-txt" id="lTry"></div>
+    <button class="login-btn" onclick="doLogin()">🔓 লগইন করুন</button>
+  </div>
+</div>
+
+<div id="adminBar">
+  <div class="abar-left">
+    <span class="abar-badge">⚙️ ADMIN</span>
+    <span class="abar-user">স্বাগতম, <b id="aName">Admin</b> | A&S Global Trading</span>
+  </div>
+  <div class="abar-right">
+    <button class="abar-btn" id="editBtn" onclick="toggleEdit()">✏️ Edit Mode চালু করুন</button>
+    <button class="abar-logout" onclick="doLogout()">🚪 লগআউট</button>
+  </div>
+</div>
+
+<div id="adminGear" onclick="openLogin()" title="Admin Login">⚙️</div>
+
+<nav>
+  <div class="nav-logo">
+    <span class="nav-brand" contenteditable="false">A&S Global Trading</span>
+    <span class="nav-sub" contenteditable="false">Premium Products · Bangladesh</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#categories">ক্যাটাগরি</a></li>
+    <li><a href="#products">পণ্য</a></li>
+    <li><a href="#why">কেন আমরা</a></li>
+    <li><a href="#contact" class="nav-cta">অর্ডার করুন</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <div class="hero-text">
+    <div class="hero-badge" contenteditable="false">🌟 Bangladesh's Trusted Trader</div>
+    <h1 contenteditable="false">সেরা মানের পণ্য,<br/><span>সর্বোচ্চ বিশ্বাস</span></h1>
+    <p class="hero-p" contenteditable="false">মোবাইল এক্সেসরিজ থেকে গার্মেন্টস — সব কিছু পাবেন A&S Global Trading Company-তে। সেরা দামে, দ্রুত ডেলিভারি।</p>
+    <div class="hero-btns">
+      <a href="#products" class="btn-primary">পণ্য দেখুন →</a>
+      <a href="#contact" class="btn-outline">অর্ডার করুন</a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-card">
+      <div class="stat-num" contenteditable="false">৫০০+</div>
+      <div class="stat-lbl" contenteditable="false">পণ্যের সংখ্যা</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" contenteditable="false">১০K+</div>
+      <div class="stat-lbl" contenteditable="false">সন্তুষ্ট গ্রাহক</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" contenteditable="false">৫ বছর</div>
+      <div class="stat-lbl" contenteditable="false">অভিজ্ঞতা</div>
+    </div>
+  </div>
+</section>
+
+<div class="marquee">
+  <div class="marquee-inner" contenteditable="false">
+    🔥 ফ্রি ডেলিভারি — ৫০০+ টাকার অর্ডারে &nbsp;★&nbsp; নতুন কালেকশন এসে গেছে &nbsp;★&nbsp; সীমিত স্টক — এখনই অর্ডার করুন &nbsp;★&nbsp; Bluetooth Headphone | Charger | T-Shirt | Pant | Shirt &nbsp;★&nbsp; বিশেষ ছাড় চলছে &nbsp;★&nbsp; A&S Global Trading — আপনার বিশ্বস্ত সঙ্গী &nbsp;★&nbsp;
+  </div>
+</div>
+
+<section id="categories">
+  <div class="sec-head">
+    <div class="eyebrow">আমাদের ক্যাটাগরি</div>
+    <h2 contenteditable="false">সব ধরনের পণ্য এক জায়গায়</h2>
+    <p contenteditable="false">মোবাইল এক্সেসরিজ, গার্মেন্টস এবং আরও অনেক কিছু।</p>
+  </div>
+  <div class="cat-grid">
+    <div class="cat-card"><div class="cat-icon">🎧</div><h3 contenteditable="false">হেডফোন</h3></div>
+    <div class="cat-card"><div class="cat-icon">🔌</div><h3 contenteditable="false">চার্জার</h3></div>
+    <div class="cat-card"><div class="cat-icon">🎵</div><h3 contenteditable="false">Bluetooth Earbuds</h3></div>
+    <div class="cat-card"><div class="cat-icon">📦</div><h3 contenteditable="false">কেয়ার বক্স</h3></div>
+    <div class="cat-card"><div class="cat-icon">👕</div><h3 contenteditable="false">টি-শার্ট</h3></div>
+    <div class="cat-card"><div class="cat-icon">👖</div><h3 contenteditable="false">প্যান্ট ও শার্ট</h3></div>
+  </div>
+</section>
+
+<section id="products">
+  <div class="sec-head">
+    <div class="eyebrow">আমাদের পণ্য</div>
+    <h2 contenteditable="false">জনপ্রিয় পণ্যসমূহ</h2>
+    <p contenteditable="false">Admin লগইন করে যেকোনো পণ্যের ছবি, নাম ও দাম পরিবর্তন করুন।</p>
+  </div>
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterProd('all',this)">সব পণ্য</button>
+    <button class="filter-btn" onclick="filterProd('mobile',this)">📱 মোবাইল এক্সেসরিজ</button>
+    <button class="filter-btn" onclick="filterProd('garments',this)">👕 গার্মেন্টস</button>
+    <button class="filter-btn" onclick="filterProd('hot',this)">🔥 হট ডিল</button>
+  </div>
+
+  <div class="prod-grid" id="prodGrid">
+
+    <div class="prod-card" data-cat="mobile">
+      <div class="prod-img-wrap">
+        <div class="img-ph" id="ph1"><div class="ph-icon">🎧</div><span>ছবি আপলোড করুন</span></div>
+        <img id="pi1" alt="Headphone"/>
+        <span class="prod-badge" style="background:#e63946">নতুন</span>
+        <button class="upload-btn" onclick="pickImg('pi1','ph1')">📷 ছবি বদলান</button>
+        <input type="file" id="fi1" accept="image/*" style="display:none" onchange="loadImg(event,'pi1','ph1')"/>
+      </div>
+      <div class="prod-body">
+        <h3 contenteditable="false">Wireless Bluetooth Headphone</h3>
+        <p class="prod-desc" contenteditable="false">হাই-কোয়ালিটি সাউন্ড, লং ব্যাটারি লাইফ, কমফোর্টেবল ডিজাইন।</p>
+        <div class="price-row">
+          <div class="price"><span class="old">৳ ১২০০</span> ৳ ৮৫০</div>
+          <button class="order-btn" onclick="orderNow(this)">অর্ডার করুন</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="prod-card" data-cat="mobile">
+      <div class="prod-img-wrap">
+        <div class="img-ph" id="ph2"><div class="ph-icon">🔌</div><span>ছবি আপলোড করুন</span></div>
+        <img id="pi2" alt="Charger"/>
+        <span class="prod-badge" style="background:#0a1f44">বেস্টসেলার</span>
+        <button class="upload-btn" onclick="pickImg('pi2','ph2')">📷 ছবি বদলান</button>
+        <input type="file" id="fi2" accept="image/*" style="display:none" onchange="loadImg(event,'pi2','ph2')"/>
+      </div>
+      <div class="prod-body">
+        <h3 contenteditable="false">Fast Charging Adapter 65W</h3>
+        <p class="prod-desc" contenteditable="false">৬৫ ওয়াট ফাস্ট চার্জিং, মাল্টি-পোর্ট, সব ফোনে কাজ করে।</p>
+        <div class="price-row">
+          <div class="price"><span class="old">৳ ৬০০</span> ৳ ৩৮০</div>
+          <button class="order-btn" onclick="orderNow(this)">অর্ডার করুন</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="prod-card" data-cat="mobile hot">
+      <div class="prod-img-wrap">
+        <div class="img-ph" id="ph3"><div class="ph-icon">🎵</div><span>ছবি আপলোড করুন</span></div>
+        <img id="pi3" alt="Earbuds"/>
+        <span class="prod-badge" style="background:#e63946">🔥 হট ডিল</span>
+        <button class="upload-btn" onclick="pickImg('pi3','ph3')">📷 ছবি বদলান</button>
+        <input type="file" id="fi3" accept="image/*" style="display:none" onchange="loadImg(event,'pi3','ph3')"/>
+      </div>
+      <div class="prod-body">
+        <h3 contenteditable="false">Bluetooth Earbuds Pro</h3>
+        <p class="prod-desc" contenteditable="false">নয়েজ ক্যান্সেলিং, ওয়াটারপ্রুফ, ৩৬ ঘণ্টা ব্যাটারি।</p>
+        <div class="price-row">
+          <div class="price"><span class="old">৳ ১৫০০</span> ৳ ৯৯০</div>
+          <button class="order-btn" onclick="orderNow(this)">অর্ডার করুন</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="prod-card" data-cat="mobile">
+      <div class="prod-img-wrap">
+        <div class="img-ph" id="ph4"><div class="ph-icon">📦</div><span>ছবি আপলোড করুন</span></div>
+        <img id="pi4" alt="Care Box"/>
+        <button class="upload-btn" onclick="pickImg('pi4','ph4')">📷 ছবি বদলান</button>
+        <input type="file" id="fi4" accept="image/*" style="display:none" onchange="loadImg(event,'pi4','ph4')"/>
+      </div>
+      <div class="prod-body">
+        <h3 contenteditable="false">Earbuds Carry Care Box</h3>
+        <p class="prod-desc" contenteditable="false">প্রিমিয়াম কেয়ার বক্স, সব ধরনের ইয়ারবাডস-এর জন্য।</p>
+        <div class="price-row">
+          <div class="price">৳ ২৫০</div>
+          <button class="order-btn" onclick="orderNow(this)">অর্ডার করুন</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="prod-card" data-cat="garments">
+      <div class="prod-img-wrap">
+        <div class="img-ph" id="ph5"><div class="ph-icon">👕</div><span>ছবি আপলোড করুন</span></div>
+        <img id="pi5" alt="T-Shirt"/>
+        <span class="prod-badge" style="background:#10b981">গার্মেন্টস</span>
+        <button class="upload-btn" onclick="pickImg('pi5','ph5')">📷 ছবি বদলান</button>
+        <input type="file" id="fi5" accept="image/*" style="display:none" onchange="loadImg(event,'pi5','ph5')"/>
+      </div>
+      <div class="prod-body">
+        <h3 contenteditable="false">Premium Cotton T-Shirt</h3>
+        <p class="prod-desc" contenteditable="false">১০০% কটন, বিভিন্ন রঙ ও সাইজ পাওয়া যায়।</p>
+        <div class="price-row">
+          <div class="price"><span class="old">৳ ৪ ৪৫0</span> ৳ ২৮০</div>
+          <button class="order-btn" onclick="orderNow(this)">অর্ডার করুন</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="prod-card" data-cat="garments hot">
+      <div class="prod-img-wrap">
+        <div class="img-ph" id="ph6"><div class="ph-icon">👖</div><span>ছবি আপলোড করুন</span></div>
+        <img id="pi6" alt="Pant"/>
+        <span class="prod-badge" style="background:#e63946">🔥 হট ডিল</span>
+        <button class="upload-btn" onclick="pickImg('pi6','ph6')">📷 ছবি বদলান</button>
+        <input type="file" id="fi6" accept="image/*" style="display:none" onchange="loadImg(event,'pi6','ph6')"/>
+      </div>
+      <div class="prod-body">
+        <h3 contenteditable="false">Slim Fit Chino Pant</h3>
+        <p class="prod-desc" contenteditable="false">স্টাইলিশ স্লিম ফিট, অফিস ও ক্যাজুয়াল দুই কাজে।</p>
+        <div class="price-row">
+          <div class="price"><span class="old">৳ ৯০০</span> ৳ ৫৯০</div>
+          <button class="order-btn" onclick="orderNow(this)">অর্ডার করুন</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="prod-card" data-cat="garments">
+      <div class="prod-img-wrap">
+        <div class="img-ph" id="ph7"><div class="ph-icon">👔</div><span>ছবি আপলোড করুন</span></div>
+        <img id="pi7" alt="Shirt"/>
+        <span class="prod-badge" style="background:#10b981">গার্মেন্টস</span>
+        <button class="upload-btn" onclick="pickImg('pi7','ph7')">📷 ছবি বদলান</button>
+        <input type="file" id="fi7" accept="image/*" style="display:none" onchange="loadImg(event,'pi7','ph7')"/>
+      </div>
+      <div class="prod-body">
+        <h3 contenteditable="false">Formal Cotton Shirt</h3>
+        <p class="prod-desc" contenteditable="false">অফিস ও পার্টির জন্য পারফেক্ট ফর্মাল শার্ট।</p>
+        <div class="price-row">
+          <div class="price"><span class="old">৳ ৬৫০</span> ৳ ৪২০</div>
+          <button class="order-btn" onclick="orderNow(this)">অর্ডার করুন</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="prod-card" data-cat="mobile hot">
+      <div class="prod-img-wrap">
+        <div class="img-ph" id="ph8"><div class="ph-icon">📱</div><span>ছবি আপলোড করুন</span></div>
+        <img id="pi8" alt="Cable"/>
+        <span class="prod-badge" style="background:#e63946">🔥 অফার</span>
+        <button class="upload-btn" onclick="pickImg('pi8','ph8')">📷 ছবি বদলান</button>
+        <input type="file" id="fi8" accept="image/*" style="display:none" onchange="loadImg(event,'pi8','ph8')"/>
+      </div>
+      <div class="prod-body">
+        <h3 contenteditable="false">USB-C Data Cable 3A</h3>
+        <p class="prod-desc" contenteditable="false">سুপার ফাস্ট ডেটা ট্রান্সফার, টেকসই নাইলন বেইল্ড।</p>
+        <div class="price-row">
+          <div class="price"><span class="old">৳ ২৫০</span> ৳ ১৫০</div>
+          <button class="order-btn" onclick="orderNow(this)">অর্ডার করুন</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="add-card" onclick="openAddModal()">
+      <div class="add-plus">＋</div>
+      <span>নতুন পণ্য যোগ করুন</span>
+    </div>
+
+  </div></section>
+
+<section id="why">
+  <div class="sec-head">
+    <div class="eyebrow">আমাদের বিশেষত্ব</div>
+    <h2 contenteditable="false">কেন A&S Global বেছে নেবেন?</h2>
+    <p contenteditable="false">আমরা গ্রাহকের সন্তুষ্টিকে সর্বোচ্চ অগ্রাধিকার দিই।</p>
+  </div>
+  <div class="why-grid">
+    <div class="why-card">
+      <div class="why-icon">✅</div>
+      <h3 contenteditable="false">১০০% অরিজিনাল</h3>
+      <p contenteditable="false">সকল পণ্য সম্পূর্ণ অরিজিনাল ও মানসম্পন্ন।</p>
+    </div>
+    <div class="why-card">
+      <div class="why-icon">🚚</div>
+      <h3 contenteditable="false">দ্রুত ডেলিভারি</h3>
+      <p contenteditable="false">সারাদেশে ২৪-৪৮ ঘণ্টার মধ্যে ডেলিভারি।</p>
+    </div>
+    <div class="why-card">
+      <div class="why-icon">💰</div>
+      <h3 contenteditable="false">সেরা দাম</h3>
+      <p contenteditable="false">বাজারের তুলনায় সর্বনিম্ন দামে সেরা পণ্য।</p>
+    </div>
+    <div class="why-card">
+      <div class="why-icon">🔄</div>
+      <h3 contenteditable="false">রিটার্ন পলিসি</h3>
+      <p contenteditable="false">পণ্যে সমস্যা হলে ৭ দিনের মধ্যে ফেরত।</p>
+    </div>
+    <div class="why-card">
+      <div class="why-icon">📞</div>
+      <h3 contenteditable="false">২৪/৭ সাপোর্ট</h3>
+      <p contenteditable="false">যেকোনো সমস্যায় সার্বক্ষণিক সাপোর্ট।</p>
+    </div>
+    <div class="why-card">
+      <div class="why-icon">🏆</div>
+      <h3 contenteditable="false">বিশ্বস্ত ব্র্যান্ড</h3>
+      <p contenteditable="false">৫ বছরে ১০,০০০+ সন্তুষ্ট গ্রাহক।</p>
+    </div>
+  </div>
+</section>
+
+<section id="testimonials">
+  <div class="sec-head">
+    <div class="eyebrow">গ্রাহকদের মতামত</div>
+    <h2 contenteditable="false">তারা কী বলছেন?</h2>
+  </div>
+  <div class="testi-grid">
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-q" contenteditable="false">"হেডফোনের সাউন্ড কোয়ালিটি অসাধারণ। দাম একদম সঠিক, ডেলিভারিও দ্রুত হয়েছে।"</p>
+      <div class="testi-author"><div class="t-avatar">😊</div><div><div class="t-name" contenteditable="false">রাশেদুল ইসলাম</div><div class="t-loc" contenteditable="false">ঢাকা</div></div></div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-q" contenteditable="false">"T-Shirt এর কোয়ালিটি সত্যিই ভালো। বারবার ওয়াশ দেওয়ার পরেও রঙ ঠিক থাকে।"</p>
+      <div class="testi-author"><div class="t-avatar">😄</div><div><div class="t-name" contenteditable="false">সানজিদা আক্তার</div><div class="t-loc" contenteditable="false">চট্টগ্রাম</div></div></div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">★★★★☆</div>
+      <p class="testi-q" contenteditable="false">"চার্জার খুব ভালো কাজ করছে। ফাস্ট চার্জিং আসলেই ফাস্ট! সবাইকে রিকমেন্ড করব।"</p>
+      <div class="testi-author"><div class="t-avatar">🙂</div><div><div class="t-name" contenteditable="false">তানভীর হোসেন</div><div class="t-loc" contenteditable="false">সিলেট</div></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <h2 contenteditable="false">অর্ডার করতে এখনই যোগাযোগ করুন</h2>
+  <p class="contact-p" contenteditable="false">আপনার পছন্দের পণ্যটি অর্ডার করুন। আমরা দ্রুত সাড়া দেব।</p>
+  <div class="contact-form">
+    <input type="text" id="cName" placeholder="আপনার নাম লিখুন"/>
+    <input type="tel" id="cPhone" placeholder="মোবাইল নম্বর (WhatsApp)"/>
+    <textarea id="cMsg" placeholder="আপনি কোন পণ্যটি চান? বিস্তারিত লিখুন..."></textarea>
+    <button class="btn-primary" onclick="submitOrder()">📩 অর্ডার পাঠান →</button>
+  </div>
+  <div class="contact-info">
+    <div class="ci-item"><span class="ci-ico">📞</span><span contenteditable="false">01XXXXXXXXX</span></div>
+    <div class="ci-item"><span class="ci-ico">💬</span><span contenteditable="false">WhatsApp: 01XXXXXXXXX</span></div>
+    <div class="ci-item"><span class="ci-ico">📍</span><span contenteditable="false">ঢাকা, বাংলাদেশ</span></div>
+    <div class="ci-item"><span class="ci-ico">📧</span><span contenteditable="false">amitbarai284@gmail.com</span></div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 <span contenteditable="false">A&S Global Trading Company</span> — সর্বস্বত্ব সংরক্ষিত।</p>
+  <p style="margin-top:6px;font-size:.74rem">Made with ❤️ in Bangladesh</p>
+</footer>
+
+<a class="wa-float" href="https://wa.me/8801700000000" target="_blank" title="WhatsApp">💬</a>
+
+<div id="toast"></div>
+
+<div id="addModal" class="modal-ov">
+  <div class="modal">
+    <button class="close-x" onclick="closeAddModal()">✕</button>
+    <h3>➕ নতুন পণ্য যোগ করুন</h3>
+    <label>পণ্যের নাম *</label>
+    <input type="text" id="nName" placeholder="যেমন: Wireless Mouse"/>
+    <label>বিবরণ</label>
+    <textarea id="nDesc" rows="2" placeholder="পণ্যের সংক্ষিপ্ত বিবরণ..."></textarea>
+    <label>বর্তমান দাম * (যেমন: ৳ ৫৫০)</label>
+    <input type="text" id="nPrice" placeholder="৳ ৫৫০"/>
+    <label>আগের দাম (ছাড় দেখাতে — না থাকলে ফাঁকা রাখুন)</label>
+    <input type="text" id="nOld" placeholder="৳ ৮০০"/>
+    <label>ক্যাটাগরি</label>
+    <select id="nCat">
+      <option value="mobile">📱 মোবাইল এক্সেসরিজ</option>
+      <option value="garments">👕 গার্মেন্টস</option>
+      <option value="hot">🔥 হট ডিল</option>
+      <option value="mobile hot">📱🔥 মোবাইল + হট ডিল</option>
+      <option value="garments hot">👕🔥 গার্মেন্টস + হট ডিল</option>
+    </select>
+    <label>পণ্যের ছবি (লোকাল ডিক্স থেকে আপলোড করুন)</label>
+    <input type="file" id="nImg" accept="image/*"/>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeAddModal()">বাতিল</button>
+      <button class="btn-save" onclick="addProduct()">✅ পণ্য যোগ করুন</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ╔══════════════════════════════════════╗
+// ║   ADMIN CREDENTIALS — এনক্রিপ্টেড কোড   ║
+// ╚══════════════════════════════════════╝
+const HASH_ID  = "YW1pdGJhcmFpMjg0QGdtYWlsLmNvbQ=="; // b64 id
+const HASH_PW  = "QEFtaXRhbnU3ODgwQA==";            // b64 pw
+const ADMIN_NAME = 'Amit Barai';
+// ════════════════════════════════════════
+
+let isLogged  = false;
+let editMode  = false;
+let attempts  = 0;
+let prodCount = 8;
+const MAX_TRY = 5;
+
+// ─── LOGIN ────────────────────────────
+function openLogin(){
+  if(isLogged){ toast('✅ আপনি ইতোমধ্যে লগইন আছেন!'); return; }
+  document.getElementById('adminOverlay').classList.add('open');
+  setTimeout(()=>document.getElementById('lId').focus(),200);
+}
+function closeLogin(){
+  document.getElementById('adminOverlay').classList.remove('open');
+  document.getElementById('lErr').classList.remove('show');
+  document.getElementById('lTry').textContent='';
+  document.getElementById('lId').value='';
+  document.getElementById('lPw').value='';
+}
+function toggleEye(){
+  const p=document.getElementById('lPw');
+  p.type=p.type==='password'?'text':'password';
+}
+
+function doLogin(){
+  if(attempts>=MAX_TRY){
+    err('🔒 অনেকবার ব্যর্থ। পেজ রিফ্রেশ করুন।'); return;
+  }
+  const id=document.getElementById('lId').value.trim();
+  const pw=document.getElementById('lPw').value;
+
+  // Basic Base64 verify to prevent raw view via git source
+  if(btoa(id)===HASH_ID && btoa(pw)===HASH_PW){
+    isLogged=true; attempts=0;
+    document.getElementById('aName').textContent=ADMIN_NAME;
+    document.getElementById('adminBar').classList.add('show');
+    document.body.classList.add('logged');
+    document.getElementById('adminGear').style.display='none';
+    closeLogin();
+    toast('🎉 লগইন সফল! স্বাগতম, '+ADMIN_NAME);
+  } else {
+    attempts++;
+    const left=MAX_TRY-attempts;
+    err('❌ ভুল Email অথবা Password!');
+    document.getElementById('lTry').textContent=
+      left>0 ? `আরও ${left} বার সুযোগ আছে।` : '⛔ সব সুযোগ শেষ। পেজ রিফ্রেশ করুন।';
+    document.getElementById('lPw').value='';
+    const b=document.getElementById('loginBox');
+    b.style.animation='none';
+    requestAnimationFrame(()=>{ b.style.animation='shake .4s'; });
+  }
+}
+function err(msg){
+  const e=document.getElementById('lErr');
+  e.textContent=msg; e.classList.add('show');
+}
+
+function doLogout(){
+  if(!confirm('লগআউট করতে চান?')) return;
+  isLogged=false;
+  if(editMode) toggleEdit(); 
+  document.getElementById('adminBar').classList.remove('show');
+  document.body.classList.remove('logged');
+  document.getElementById('adminGear').style.display='flex';
+  toast('👋 লগআউট সফল হয়েছে।');
+}
+
+// ─── EDIT MODE ────────────────────────
+function toggleEdit(){
+  if(!isLogged){ openLogin(); return; }
+  editMode=!editMode;
+  document.body.classList.toggle('edit',editMode);
+  const btn=document.getElementById('editBtn');
+  if(editMode){
+    btn.textContent='✅ Edit Mode বন্ধ করুন';
+    btn.classList.add('on');
+    document.querySelectorAll('[contenteditable]').forEach(el=>el.setAttribute('contenteditable','true'));
+    toast('✏️ Edit Mode চালু! যেকোনো লেখায় ক্লিক করে পরিবর্তন করুন।');
+  } else {
+    btn.textContent='✏️ Edit Mode চালু করুন';
+    btn.classList.remove('on');
+    document.querySelectorAll('[contenteditable]').forEach(el=>el.setAttribute('contenteditable','false'));
+    toast('✅ পরিবর্তন সম্পন্ন হয়েছে!');
+  }
+}
+
+// ─── IMAGE UPLOAD ─────────────────────
+function pickImg(imgId,phId){
+  if(!isLogged){ openLogin(); return; }
+  if(!editMode){ toast('⚠️ আগে Edit Mode চালু করুন!'); return; }
+  document.getElementById('fi'+imgId.replace('pi','')).click();
+}
+function loadImg(event,imgId,phId){
+  const f=event.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=e=>{
+    const img=document.getElementById(imgId);
+    const ph=document.getElementById(phId);
+    img.src=e.target.result;
+    img.style.display='block';
+    ph.style.display='none';
+    toast('📷 ছবি সফলভাবে আপলোড হয়েছে!');
+  };
+  r.readAsDataURL(f);
+}
+
+// ─── FILTER ───────────────────────────
+function filterProd(cat,btn){
+  document.querySelectorAll('.prod-card').forEach(c=>{
+    const cc=c.dataset.cat||'';
+    c.style.display=(cat==='all'||cc.includes(cat))?'':'none';
+  });
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ─── ADD PRODUCT ──────────────────────
+function openAddModal(){
+  if(!isLogged){ openLogin(); return; }
+  document.getElementById('addModal').classList.add('open');
+}
+function closeAddModal(){
+  document.getElementById('addModal').classList.remove('open');
+}
+function addProduct(){
+  const name=document.getElementById('nName').value.trim();
+  const desc=document.getElementById('nDesc').value.trim();
+  const price=document.getElementById('nPrice').value.trim();
+  const old=document.getElementById('nOld').value.trim();
+  const cat=document.getElementById('nCat').value;
+  const file=document.getElementById('nImg').files[0];
+  if(!name||!price){ alert('পণ্যের নাম ও দাম আবশ্যক!'); return; }
+
+  prodCount++;
+  const n=prodCount;
+  const grid=document.getElementById('prodGrid');
+  const addCard=grid.querySelector('.add-card');
+  const card=document.createElement('div');
+  card.className='prod-card'; card.dataset.cat=cat;
+
+  card.innerHTML=`
+    <div class="prod-img-wrap">
+      <div class="img-ph" id="ph${n}"><div class="ph-icon">📦</div><span>ছবি আপলোড করুন</span></div>
+      <img id="pi${n}" alt="product"/>
+      <button class="upload-btn" onclick="pickImg('pi${n}','ph${n}')">📷 ছবি বদলান</button>
+      <input type="file" id="fi${n}" accept="image/*" style="display:none" onchange="loadImg(event,'pi${n}','ph${n}')"/>
+    </div>
+    <div class="prod-body">
+      <h3 contenteditable="${editMode?'true':'false'}">${name}</h3>
+      <p class="prod-desc" contenteditable="${editMode?'true':'false'}">${desc||'বিবরণ লিখুন...'}</p>
+      <div class="price-row">
+        <div class="price">${old?`<span class="old">${old}</span> `:''}${price}</div>
+        <button class="order-btn" onclick="orderNow(this)">অর্ডার করুন</button>
+      </div>
+    </div>`;
+
+  grid.insertBefore(card,addCard);
+
+  if(file){
+    const r=new FileReader();
+    r.onload=e=>{
+      document.getElementById('pi'+n).src=e.target.result;
+      document.getElementById('pi'+n).style.display='block';
+      document.getElementById('ph'+n).style.display='none';
+    };
+    r.readAsDataURL(file);
+  }
+
+  closeAddModal();
+  ['nName','nDesc','nPrice','nOld'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('nImg').value='';
+  toast('🎉 নতুন পণ্য সফলভাবে যোগ হয়েছে!');
+}
+
+// ─── ORDER ────────────────────────────
+function orderNow(btn){
+  const card=btn.closest('.prod-card');
+  const name=card.querySelector('h3').textContent.trim();
+  const price=card.querySelector('.price').textContent.trim();
+  document.getElementById('cMsg').value=`পণ্য: ${name}\nদাম: ${price}`;
+  document.getElementById('contact').scrollIntoView({behavior:'smooth'});
+}
+function submitOrder(){
+  const name=document.getElementById('cName').value.trim();
+  const phone=document.getElementById('cPhone').value.trim();
+  const msg=document.getElementById('cMsg').value.trim();
+  if(!name||!phone){ alert('নাম ও মোবাইল নম্বর দিন!'); return; }
+  const txt=encodeURIComponent(`🛒 নতুন অর্ডার!\n\nনাম: ${name}\nফোন: ${phone}\n\n${msg}`);
+  window.open('https://wa.me/8801700000000?text='+txt,'_blank');
+  toast('✅ WhatsApp-এ অর্ডার পাঠানো হচ্ছে!');
+}
+
+// ─── TOAST ────────────────────────────
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.style.opacity='1';
+  clearTimeout(t._t);
+  t._t=setTimeout(()=>t.style.opacity='0',3200);
+}
+</script>
+</body>
+</html>
